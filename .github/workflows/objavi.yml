@@ -1,0 +1,39 @@
+name: Objavi ažuriranje
+# Pokreće se kad je izdanje objavljeno kao puno izdanje.
+# Nacrt i "pre-release" ne diraju kanal, pa korisnici za njih ne dobijaju obaveštenje.
+on:
+  release:
+    types: [released]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: objavi-azuriranje
+
+jobs:
+  manifest:
+    runs-on: ubuntu-24.04
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ github.event.release.tag_name }}
+      BRANCH: ${{ github.event.repository.default_branch }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+      - name: Preuzmi instaler iz izdanja
+        run: |
+          [[ $TAG =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "Oznaka mora da bude kao v0.64.0"; exit 1; }
+          mkdir "$RUNNER_TEMP/izdanje"
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --dir "$RUNNER_TEMP/izdanje" \
+            --pattern "GameSaveSafe-Setup-${TAG#v}-x64.exe"
+      - name: Upiši novu verziju u kanal
+        run: |
+          ./napravi-manifest.sh "$RUNNER_TEMP/izdanje/GameSaveSafe-Setup-${TAG#v}-x64.exe" "$GITHUB_REPOSITORY" GSS-update.json
+          git add GSS-update.json
+          if git diff --cached --quiet; then echo "Kanal je već na ovoj verziji."; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "GSS ${TAG#v}"
+          git push origin "HEAD:$BRANCH"
