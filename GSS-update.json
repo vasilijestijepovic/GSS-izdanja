@@ -1,9 +1,9 @@
 {
   "product": "GameSaveSafe",
   "platform": "win-x64",
-  "version": "0.65.1",
-  "installer": "GameSaveSafe-Setup-0.65.1-x64.exe",
-  "sha256": "b8b0100cd0af81664bd3886c854ead46b1015e2350035dda157d738bee0ba9e1",
-  "bytes": 52035101,
-  "url": "https://github.com/vasilijestijepovic/GSS-izdanja/releases/download/v0.65.1/GameSaveSafe-Setup-0.65.1-x64.exe"
+  "version": "0.67.0",
+  "installer": "GameSaveSafe-Setup-0.67.0-x64.exe",
+  "sha256": "ea558c861f5bff05e74d3888351579f0477e3c19c1d6524fe588fc047cb9abe8",
+  "bytes": 52040756,
+  "url": "https://github.com/vasilijestijepovic/GSS-izdanja/releases/download/v0.67.0/GameSaveSafe-Setup-0.67.0-x64.exe"
 }
