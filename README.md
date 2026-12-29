@@ -8,3 +8,5 @@ The latest version is on the **Releases** page.
 
 `GSS-update.json` čita sam program kad proverava da li postoji nova verzija.
 Ne menjaj ga ručno i ne premeštaj ga: instalirane kopije traže baš tu adresu.
+
+© 2026 GameSaveSafe. Sva prava zadržana. / All rights reserved.
