@@ -25,8 +25,18 @@ if [[ -f $out ]]; then
   fi
 fi
 sha=$(sha256sum < "$installer" | cut -d' ' -f1)
+# Kad postoji UpdatePublic.pem, GSS instalira samo ono što je autor potpisao. Potpis (<instaler>.sig) pravi deploy/sign_update.py na njegovom računaru.
+signature=""
+key=$(dirname -- "$0")/UpdatePublic.pem
+if [[ -f $key ]]; then
+  [[ -f $installer.sig ]] || { echo "Nedostaje potpis: $name.sig" >&2; exit 1; }
+  signature=$(tr -d '\r\n ' < "$installer.sig")
+  printf 'GameSaveSafe update\n%s\n%s\n%s\n%s\n' "$version" "$name" "$bytes" "$sha" |
+    openssl dgst -sha256 -verify "$key" -signature <(base64 -d <<< "$signature") >&2 ||
+    { echo "Potpis ne odgovara instaleru." >&2; exit 1; }
+fi
 jq -n --arg v "$version" --arg n "$name" --arg s "$sha" --argjson b "$bytes" \
-  --arg u "https://github.com/$repo/releases/download/v$version/$name" \
-  '{product:"GameSaveSafe",platform:"win-x64",version:$v,installer:$n,sha256:$s,bytes:$b,url:$u}' > "$out.tmp"
+  --arg g "$signature" --arg u "https://github.com/$repo/releases/download/v$version/$name" \
+  '{product:"GameSaveSafe",platform:"win-x64",version:$v,installer:$n,sha256:$s,bytes:$b,url:$u} + (if $g=="" then {} else {signature:$g} end)' > "$out.tmp"
 mv -- "$out.tmp" "$out"
 echo "Spremno: $version, $bytes B, $sha"

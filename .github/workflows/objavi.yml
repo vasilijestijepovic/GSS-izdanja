@@ -27,7 +27,7 @@ jobs:
           [[ $TAG =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "Oznaka mora da bude kao v0.64.0"; exit 1; }
           mkdir "$RUNNER_TEMP/izdanje"
           gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --dir "$RUNNER_TEMP/izdanje" \
-            --pattern "GameSaveSafe-Setup-${TAG#v}-x64.exe"
+            --pattern "GameSaveSafe-Setup-${TAG#v}-x64.exe*"
       - name: Upiši novu verziju u kanal
         run: |
           ./napravi-manifest.sh "$RUNNER_TEMP/izdanje/GameSaveSafe-Setup-${TAG#v}-x64.exe" "$GITHUB_REPOSITORY" GSS-update.json
